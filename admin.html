@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Achei no Meli - Studio Admin & Gerador de Anúncios</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- FontAwesome & Google Fonts -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            meli: {
+              yellow: '#FFE600',
+              yellowDark: '#E6CF00',
+              blue: '#2D3277',
+              blueDark: '#1E2254',
+              grayBg: '#F4F5F8',
+              green: '#00A650',
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f4f5f8;
+      color: #1e2254;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start pb-16">
+
+  <header class="w-full bg-meli-blue text-white sticky top-0 z-40 shadow-md">
+    <div class="max-w-md mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full bg-meli-yellow flex items-center justify-center font-black text-meli-blue text-xs shadow">
+          AM
+        </div>
+        <div>
+          <h1 class="font-black text-sm text-white leading-none">Achei no Meli Studio</h1>
+          <p class="text-[10px] text-yellow-300 font-semibold">Painel Privado do Criador</p>
+        </div>
+      </div>
+
+      <a href="index.html" target="_blank" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border border-white/20">
+        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Ver Bio
+      </a>
+    </div>
+  </header>
+
+  <main class="w-full max-w-md px-4 pt-4 space-y-4">
+
+    <!-- Card de Boas-Vindas -->
+    <div class="bg-gradient-to-r from-meli-blue to-indigo-900 text-white rounded-3xl p-5 shadow-lg relative overflow-hidden border border-blue-400/20">
+      <div class="relative z-10">
+        <div class="flex items-center justify-between mb-2">
+          <span class="bg-meli-yellow text-meli-blue text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">Painel Ativo</span>
+          <span class="text-xs text-yellow-300 font-semibold flex items-center gap-1">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> IA + Planilha Google
+          </span>
+        </div>
+        <h2 class="text-lg font-black">Criador de Anúncios & Posts</h2>
+        <p class="text-xs text-gray-200 mt-1">Cole seus links de afiliado, atualize sua bio, gere legendas com IA e crie cards para o Instagram em poucos cliques!</p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-200 space-y-3">
+      <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+        <h2 class="text-sm font-bold text-meli-blue flex items-center gap-2">
+          <i class="fa-solid fa-link text-emerald-600"></i> Conexão com Google Planilhas
+        </h2>
+        <span id="connectionBadge" class="text-[10px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-bold">Pendente</span>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold text-gray-600 mb-1">URL do App da Web (Google Apps Script)</label>
+        <div class="flex gap-2">
+          <input type="text" id="sheetsApiUrl" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-mono focus:ring-2 focus:ring-meli-yellow focus:outline-none" />
+          <button id="saveApiUrlBtn" class="px-3 py-2.5 bg-meli-blue text-white text-xs font-bold rounded-xl shadow hover:bg-meli-blueDark">
+            Salvar
+          </button>
+        </div>
+        <p class="text-[10px] text-gray-400 mt-1">Insira o link gerado na implantação do Apps Script.</p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-200 space-y-4">
+      <h2 class="text-sm font-bold text-meli-blue flex items-center gap-2 border-b border-gray-100 pb-2">
+        <i class="fa-solid fa-plus-circle text-meli-green text-base"></i> Cadastrar Nova Oferta / Cupom
+      </h2>
+
+      <form id="addOfferForm" class="space-y-3">
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-1">
+            <label class="block text-[11px] font-bold text-gray-600 mb-1">Código #</label>
+            <input type="text" id="prodCode" placeholder="#101" required class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-black focus:ring-2 focus:ring-meli-yellow focus:outline-none text-meli-blue" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[11px] font-bold text-gray-600 mb-1">Categoria</label>
+            <select id="prodCategory" class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-meli-yellow focus:outline-none">
+              <option value="eletronicos">Eletrônicos & Tech</option>
+              <option value="casa">Casa & Cozinha</option>
+              <option value="moda">Moda & Acessórios</option>
+              <option value="cupom">Cupom Exclusivo</option>
+              <option value="outros">Achadinhos Diversos</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-gray-600 mb-1">Nome do Produto</label>
+          <input type="text" id="prodTitle" placeholder="Ex: Smart TV 55 4K UHD Samsung" required class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-meli-yellow focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600 mb-1">Preço com Desconto (R$)</label>
+            <input type="text" id="prodPrice" placeholder="2.399,00" required class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-bold text-meli-green focus:ring-2 focus:ring-meli-yellow focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600 mb-1">Preço Original (Opcional)</label>
+            <input type="text" id="prodOldPrice" placeholder="3.199,00" class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-gray-400 line-through focus:ring-2 focus:ring-meli-yellow focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-gray-600 mb-1">Link de Afiliado Mercado Livre</label>
+          <input type="url" id="prodLink" placeholder="https://mercadolivre.com/sec/..." required class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-meli-yellow focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-gray-600 mb-1">URL da Imagem do Produto</label>
+          <input type="url" id="prodImage" placeholder="https://http2.mlstatic.com/..." class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-meli-yellow focus:outline-none" />
+        </div>
+
+        <button type="submit" id="submitProductBtn" class="w-full py-3 bg-meli-yellow hover:bg-yellow-300 text-meli-blue font-extrabold text-xs rounded-xl shadow active:scale-95 transition-all flex items-center justify-center gap-2">
+          <i class="fa-solid fa-cloud-arrow-up text-base"></i> Publicar na Bio e Salvar na Planilha
+        </button>
+      </form>
+    </div>
+
+    <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-200 space-y-3">
+      <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+        <h2 class="text-sm font-bold text-meli-blue flex items-center gap-2">
+          <i class="fa-solid fa-ticket text-red-500 text-base"></i> Cupom de Destaque no Topo
+        </h2>
+        <span class="text-[10px] bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-bold">Banner Fixo</span>
+      </div>
+
+      <p class="text-xs text-gray-500">Altere o cupom principal fixado no topo da Bio dos seus clientes!</p>
+
+      <form id="topCouponForm" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600 mb-1">Código do Cupom</label>
+            <input type="text" id="topCouponCode" placeholder="ACHEINOMELI10" required class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-black uppercase text-red-600 focus:ring-2 focus:ring-meli-yellow focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600 mb-1">Valor / Desconto</label>
+            <input type="text" id="topCouponDiscount" placeholder="10% OFF" required class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-bold text-gray-700 focus:ring-2 focus:ring-meli-yellow focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-gray-600 mb-1">Descrição Curta / Regra</label>
+          <input type="text" id="topCouponDesc" placeholder="Aproveite em compras no Mercado Livre!" class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-meli-yellow focus:outline-none" />
+        </div>
+        <button type="submit" id="submitCouponBtn" class="w-full py-2.5 bg-red-500 hover:bg-red-600 text-white font-extrabold text-xs rounded-xl shadow active:scale-95 transition-all flex items-center justify-center gap-2">
+          <i class="fa-solid fa-arrows-rotate"></i> Atualizar Cupom na Bio
+        </button>
+      </form>
+    </div>
+
+    <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+        <h2 class="text-sm font-bold text-meli-blue flex items-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles text-purple-600"></i> Gerador de Legendas & Roteiros com IA
+        </h2>
+        <span class="text-[10px] bg-purple-100 text-purple-700 px-2.5 py-0.5 rounded-full font-bold">Automação</span>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold text-gray-600 mb-1">Selecione o Produto:</label>
+        <select id="aiProductSelect" class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-bold text-gray-700 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+          <!-- Preenchido via JavaScript -->
+        </select>
+      </div>
+
+      <button id="generateAiBtn" class="w-full py-3 bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs rounded-xl shadow active:scale-95 transition-all flex items-center justify-center gap-2">
+        <i class="fa-solid fa-bolt"></i> Gerar Legenda & Roteiro
+      </button>
+
+      <div id="aiOutputContainer" class="hidden space-y-3 pt-2">
+        <div class="bg-gray-50 p-3 rounded-2xl border border-gray-200 relative">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-extrabold text-purple-700 flex items-center gap-1">
+              <i class="fa-brands fa-instagram"></i> Legenda para Feed
+            </span>
+            <button onclick="copyToClipboard('aiFeedCaption')" class="text-[10px] bg-white border border-gray-300 px-2 py-1 rounded-lg text-gray-700 font-bold hover:bg-gray-100">
+              <i class="fa-solid fa-copy"></i> Copiar
+            </button>
+          </div>
+          <textarea id="aiFeedCaption" rows="5" readonly class="w-full text-xs bg-transparent text-gray-700 font-medium border-0 focus:ring-0 p-0 resize-none"></textarea>
+        </div>
+
+        <div class="bg-gray-50 p-3 rounded-2xl border border-gray-200 relative">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-extrabold text-blue-700 flex items-center gap-1">
+              <i class="fa-solid fa-video"></i> Roteiro para Reels
+            </span>
+            <button onclick="copyToClipboard('aiReelsScript')" class="text-[10px] bg-white border border-gray-300 px-2 py-1 rounded-lg text-gray-700 font-bold hover:bg-gray-100">
+              <i class="fa-solid fa-copy"></i> Copiar
+            </button>
+          </div>
+          <textarea id="aiReelsScript" rows="4" readonly class="w-full text-xs bg-transparent text-gray-700 font-medium border-0 focus:ring-0 p-0 resize-none"></textarea>
+        </div>
+
+        <div class="bg-gray-50 p-3 rounded-2xl border border-gray-200 relative">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-extrabold text-amber-700 flex items-center gap-1">
+              <i class="fa-solid fa-circle-notch"></i> Figurinha do Story
+            </span>
+            <button onclick="copyToClipboard('aiStoryText')" class="text-[10px] bg-white border border-gray-300 px-2 py-1 rounded-lg text-gray-700 font-bold hover:bg-gray-100">
+              <i class="fa-solid fa-copy"></i> Copiar
+            </button>
+          </div>
+          <textarea id="aiStoryText" rows="2" readonly class="w-full text-xs bg-transparent text-gray-700 font-medium border-0 focus:ring-0 p-0 resize-none"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+        <h2 class="text-sm font-bold text-meli-blue flex items-center gap-2">
+          <i class="fa-solid fa-palette text-emerald-600"></i> Gerador de Card Visual "Achei no Meli"
+        </h2>
+        <span class="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold">Insta Post</span>
+      </div>
+
+      <button id="generateGraphicBtn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl shadow active:scale-95 transition-all flex items-center justify-center gap-2">
+        <i class="fa-solid fa-image"></i> Criar Card do Anúncio Selecionado
+      </button>
+
+      <div id="canvasPreviewWrapper" class="hidden flex flex-col items-center gap-3 pt-2">
+        <canvas id="instaCanvas" width="500" height="500" class="w-full max-w-[280px] rounded-2xl shadow-md border border-gray-200"></canvas>
+        <a id="downloadCanvasLink" download="achei-no-meli-card.png" class="px-4 py-2 bg-meli-blue hover:bg-meli-blueDark text-white font-bold text-xs rounded-xl shadow transition-all flex items-center gap-1.5">
+          <i class="fa-solid fa-download"></i> Baixar Imagem (PNG)
+        </a>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-200 space-y-3">
+      <h2 class="text-sm font-bold text-gray-700 border-b border-gray-100 pb-2 flex items-center justify-between">
+        <span><i class="fa-solid fa-list-check text-meli-blue"></i> Ofertas Cadastradas</span>
+        <span class="text-[11px] text-gray-400 font-normal" id="syncStatus">Sincronizado</span>
+      </h2>
+
+      <div id="adminProductList" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+        <!-- Lista Gerada via JavaScript -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Modal customizado para confirmação de exclusão (Sem uso de confirm) -->
+  <div id="deleteModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center px-4 opacity-0 pointer-events-none transition-opacity duration-200">
+    <div class="bg-white rounded-3xl p-5 max-w-xs w-full text-center space-y-3 shadow-2xl border border-gray-100">
+      <div class="w-12 h-12 rounded-full bg-red-100 text-red-500 mx-auto flex items-center justify-center text-xl">
+        <i class="fa-solid fa-trash-can"></i>
+      </div>
+      <h3 class="font-bold text-gray-800 text-sm">Excluir Oferta?</h3>
+      <p class="text-xs text-gray-500">Esta oferta será removida do link da bio e da planilha.</p>
+      <div class="flex gap-2 pt-2">
+        <button id="cancelDeleteBtn" class="flex-1 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-xl">Cancelar</button>
+        <button id="confirmDeleteBtn" class="flex-1 py-2 bg-red-500 hover:bg-red-600 text-white text-xs font-bold rounded-xl shadow">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Componente Toast de Notificação -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-meli-blueDark text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-bold z-50 transition-all opacity-0 pointer-events-none flex items-center gap-2 border border-white/20">
+    <i id="toastIcon" class="fa-solid fa-circle-check text-meli-yellow"></i>
+    <span id="toastMsg">Salvo com sucesso!</span>
+  </div>
+
+  <script>
+    const defaultProducts = [
+      {
+        id: '1',
+        code: '#101',
+        title: 'Fritadeira Airfryer Midea 4L Digital Inox sem Óleo',
+        price: '289,90',
+        oldPrice: '459,00',
+        category: 'casa',
+        link: 'https://www.mercadolivre.com.br',
+        image: 'https://images.unsplash.com/photo-1585515320310-259814833e62?w=400&auto=format&fit=crop&q=80'
+      }
+    ];
+
+    window.products = [];
+    let pendingDeleteId = null;
+
+    function getApiUrl() {
+      return localStorage.getItem('achei_meli_sheets_url') || '';
+    }
+
+    document.getElementById('sheetsApiUrl').value = getApiUrl();
+
+    document.getElementById('saveApiUrlBtn').addEventListener('click', () => {
+      const url = document.getElementById('sheetsApiUrl').value.trim();
+      localStorage.setItem('achei_meli_sheets_url', url);
+      showToast('URL da Planilha salva!');
+      loadDataFromSheets();
+    });
+
+    async function loadDataFromSheets() {
+      const url = getApiUrl();
+      const badge = document.getElementById('connectionBadge');
+
+      if (!url) {
+        window.products = getLocalProducts();
+        if (badge) {
+          badge.textContent = 'Aguardando URL';
+          badge.className = 'text-[10px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-bold';
+        }
+        updateUI();
+        return;
+      }
+
+      document.getElementById('syncStatus').textContent = 'Sincronizando...';
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.products && Array.isArray(data.products) && data.products.length > 0) {
+          window.products = data.products;
+          localStorage.setItem('achei_meli_products', JSON.stringify(data.products));
+        } else {
+          window.products = getLocalProducts();
+        }
+
+        if (data.coupon) {
+          localStorage.setItem('achei_meli_top_coupon', JSON.stringify(data.coupon));
+          populateTopCouponForm(data.coupon);
+        }
+
+        if (badge) {
+          badge.textContent = 'Conectado';
+          badge.className = 'text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold';
+        }
+        document.getElementById('syncStatus').textContent = 'Sincronizado na Nuvem';
+      } catch (err) {
+        window.products = getLocalProducts();
+        document.getElementById('syncStatus').textContent = 'Modo Local';
+      }
+
+      updateUI();
+    }
+
+    function getLocalProducts() {
+      const saved = localStorage.getItem('achei_meli_products');
+      if (saved) {
+        try { return JSON.parse(saved); } catch(e){}
+      }
+      return defaultProducts;
+    }
+
+    function saveLocalProducts() {
+      localStorage.setItem('achei_meli_products', JSON.stringify(window.products));
+    }
+
+    function populateTopCouponForm(data) {
+      if (!data) return;
+      document.getElementById('topCouponCode').value = data.code || '';
+      document.getElementById('topCouponDiscount').value = data.discount || '';
+      document.getElementById('topCouponDesc').value = data.desc || '';
+    }
+
+    document.getElementById('topCouponForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = document.getElementById('topCouponCode').value.trim().toUpperCase();
+      const discount = document.getElementById('topCouponDiscount').value.trim();
+      const desc = document.getElementById('topCouponDesc').value.trim();
+
+      const couponData = { code, discount, desc };
+      localStorage.setItem('achei_meli_top_coupon', JSON.stringify(couponData));
+
+      const url = getApiUrl();
+      if (url) {
+        const btn = document.getElementById('submitCouponBtn');
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Salvando na Planilha...`;
+        
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'update_coupon', coupon: couponData })
+          });
+          showToast(`Cupom ${code} atualizado na Planilha!`);
+        } catch(err) {
+          showToast(`Salvo localmente`);
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-arrows-rotate"></i> Atualizar Cupom na Bio`;
+        }
+      } else {
+        showToast(`Cupom ${code} salvo no navegador!`);
+      }
+    });
+
+    function updateUI() {
+      renderAdminProducts();
+      populateAiSelect();
+      updateNextCode();
+    }
+
+    function updateNextCode() {
+      if (window.products && window.products.length > 0) {
+        const lastCode = window.products[0].code;
+        if (lastCode && lastCode.startsWith('#')) {
+          const num = parseInt(lastCode.replace('#', ''));
+          if (!isNaN(num)) {
+            document.getElementById('prodCode').value = '#' + (num + 1);
+          }
+        }
+      } else {
+        document.getElementById('prodCode').value = '#101';
+      }
+    }
+
+    function renderAdminProducts() {
+      const container = document.getElementById('adminProductList');
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (window.products.length === 0) {
+        container.innerHTML = `<p class="text-xs text-gray-400 text-center py-4">Nenhuma oferta cadastrada.</p>`;
+        return;
+      }
+
+      window.products.forEach(p => {
+        const item = document.createElement('div');
+        item.className = 'flex items-center justify-between p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs';
+        item.innerHTML = `
+          <div class="flex items-center gap-2 overflow-hidden pr-2">
+            <span class="font-black text-meli-blue bg-meli-yellow px-1.5 py-0.5 rounded text-[10px] flex-shrink-0">${p.code || '#000'}</span>
+            <span class="font-bold text-gray-800 truncate">${p.title}</span>
+          </div>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <span class="text-meli-green font-bold text-[11px]">R$ ${p.price}</span>
+            <button onclick="askDeleteProduct('${p.id}')" class="text-red-500 hover:text-red-700 p-1.5 rounded-lg hover:bg-red-50">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function populateAiSelect() {
+      const select = document.getElementById('aiProductSelect');
+      if (!select) return;
+      select.innerHTML = '';
+
+      window.products.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `${p.code || '#000'} - ${p.title} (R$ ${p.price})`;
+        select.appendChild(opt);
+      });
+    }
+
+    document.getElementById('addOfferForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const code = document.getElementById('prodCode').value.trim();
+      const category = document.getElementById('prodCategory').value;
+      const title = document.getElementById('prodTitle').value.trim();
+      const price = document.getElementById('prodPrice').value.trim();
+      const oldPrice = document.getElementById('prodOldPrice').value.trim();
+      const link = document.getElementById('prodLink').value.trim();
+      let image = document.getElementById('prodImage').value.trim();
+
+      if (!image) {
+        image = 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=400&auto=format&fit=crop&q=80';
+      }
+
+      const id = Date.now().toString();
+      const newProduct = {
+        id,
+        code: code.startsWith('#') ? code : '#' + code,
+        category,
+        title,
+        price,
+        oldPrice,
+        link,
+        image
+      };
+
+      window.products.unshift(newProduct);
+      saveLocalProducts();
+      updateUI();
+
+      const url = getApiUrl();
+      if (url) {
+        const btn = document.getElementById('submitProductBtn');
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Enviando para Planilha...`;
+
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'add_product', product: newProduct })
+          });
+          showToast(`Oferta ${newProduct.code} salva na Planilha!`);
+        } catch(err) {
+          showToast(`Salvo localmente.`);
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up text-base"></i> Publicar na Bio e Salvar na Planilha`;
+        }
+      } else {
+        showToast(`Oferta ${newProduct.code} salva localmente!`);
+      }
+
+      document.getElementById('addOfferForm').reset();
+      updateNextCode();
+    });
+
+    // Modal de exclusão customizado
+    window.askDeleteProduct = function(id) {
+      pendingDeleteId = id;
+      const modal = document.getElementById('deleteModal');
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+    };
+
+    document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
+      pendingDeleteId = null;
+      document.getElementById('deleteModal').classList.add('opacity-0', 'pointer-events-none');
+    });
+
+    document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+      if (!pendingDeleteId) return;
+      const id = pendingDeleteId;
+      pendingDeleteId = null;
+
+      document.getElementById('deleteModal').classList.add('opacity-0', 'pointer-events-none');
+
+      window.products = window.products.filter(p => p.id !== id);
+      saveLocalProducts();
+      updateUI();
+
+      const url = getApiUrl();
+      if (url) {
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'delete_product', id })
+          });
+          showToast('Removido da planilha!');
+        } catch(e){}
+      } else {
+        showToast('Removido localmente!');
+      }
+    });
+
+    document.getElementById('generateAiBtn').addEventListener('click', async () => {
+      const selectId = document.getElementById('aiProductSelect').value;
+      const product = window.products.find(p => p.id === selectId);
+      const btn = document.getElementById('generateAiBtn');
+
+      if (!product) {
+        showToast('Selecione um produto.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Gerando com IA Gemini...`;
+
+      const prompt = `Você é o gestor do perfil 'Achei no Meli' de afiliados do Mercado Livre.
+Gere copys extremamente chamativas para o produto:
+- Nome: ${product.title}
+- Código do Post: ${product.code}
+- Preço: R$ ${product.price}
+- Link: ${product.link}
+
+Retorne estritamente um JSON com 3 chaves:
+"feedCaption": Legenda para Feed/Carrossel com gancho forte, emojis, preco e chamada clara ("Acesse o link na bio e busque pelo código ${product.code}") e hashtags relevantes.
+"reelsScript": Roteiro dinamico de 15s para vídeo Reels/TikTok.
+"storyText": Texto direto com senso de urgência para a figurinha do Instagram Story.`;
+
+      try {
+        const apiKey = ""; 
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+
+        const data = await response.json();
+        const jsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+        if (jsonText) {
+          const parsed = JSON.parse(jsonText);
+          document.getElementById('aiFeedCaption').value = parsed.feedCaption || '';
+          document.getElementById('aiReelsScript').value = parsed.reelsScript || '';
+          document.getElementById('aiStoryText').value = parsed.storyText || '';
+          document.getElementById('aiOutputContainer').classList.remove('hidden');
+          showToast('Copy gerada pela IA!');
+        } else {
+          throw new Error();
+        }
+      } catch (err) {
+        document.getElementById('aiFeedCaption').value = `🚨 ACHADINHO NO MELI! 🚨\n\n${product.title}\n\n💥 De R$ ${product.oldPrice || '---'} por apenas R$ ${product.price}!\n\n👉 Para comprar, acesse o link na nossa bio do Instagram e digite o CÓDIGO ${product.code}!\n\n#AcheiNoMeli #MercadoLivre #Ofertas #Achadinhos`;
+        document.getElementById('aiReelsScript').value = `[CENA 1]: Mostre o produto em uso.\n[FALA]: "Gente, olha esse achadinho incrível que encontrei no Mercado Livre!"\n[CENA 2]: Destaque a oferta de R$ ${product.price}.\n[FALA]: "O link tá na bio no código ${product.code}!"`;
+        document.getElementById('aiStoryText').value = `🔥 Achadinho Imperdível no Mercado Livre!\n${product.title}\nPor R$ ${product.price}\n\n👉 Digite ${product.code} no link da Bio!`;
+        document.getElementById('aiOutputContainer').classList.remove('hidden');
+        showToast('Copy pronta gerada!');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-bolt"></i> Gerar Legenda & Roteiro`;
+      }
+    });
+
+    document.getElementById('generateGraphicBtn').addEventListener('click', () => {
+      const selectId = document.getElementById('aiProductSelect').value;
+      const product = window.products.find(p => p.id === selectId);
+
+      if (!product) {
+        showToast('Selecione uma oferta.');
+        return;
+      }
+
+      const canvas = document.getElementById('instaCanvas');
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#2D3277';
+      ctx.fillRect(0, 0, 500, 500);
+
+      ctx.fillStyle = '#FFE600';
+      ctx.fillRect(0, 0, 500, 90);
+
+      ctx.fillStyle = '#2D3277';
+      ctx.font = '900 24px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('ACHEI NO MELI', 250, 42);
+
+      ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('OFERTAS EXCLUSIVAS MERCADO LIVRE', 250, 68);
+
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.src = product.image || 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=400&auto=format&fit=crop&q=80';
+
+      img.onload = function() {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(50, 110, 400, 220, 20);
+        ctx.clip();
+        ctx.drawImage(img, 50, 110, 400, 220);
+        ctx.restore();
+
+        ctx.fillStyle = '#FFE600';
+        ctx.beginPath();
+        ctx.roundRect(70, 125, 95, 34, 10);
+        ctx.fill();
+
+        ctx.fillStyle = '#2D3277';
+        ctx.font = '900 16px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(product.code, 117, 148);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 18px "Plus Jakarta Sans", sans-serif';
+        let text = product.title;
+        if (text.length > 38) text = text.substring(0, 35) + '...';
+        ctx.fillText(text, 250, 365);
+
+        ctx.fillStyle = '#FFE600';
+        ctx.beginPath();
+        ctx.roundRect(100, 390, 300, 55, 16);
+        ctx.fill();
+
+        ctx.fillStyle = '#2D3277';
+        ctx.font = '900 26px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(`R$ ${product.price}`, 250, 427);
+
+        ctx.fillStyle = '#A5B4FC';
+        ctx.font = 'bold 13px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(`👉 Link na Bio • Digite ${product.code} para encontrar`, 250, 475);
+
+        document.getElementById('downloadCanvasLink').href = canvas.toDataURL('image/png');
+        document.getElementById('canvasPreviewWrapper').classList.remove('hidden');
+        showToast('Card visual criado!');
+      };
+
+      img.onerror = function() {
+        ctx.fillStyle = '#374151';
+        ctx.fillRect(50, 110, 400, 220);
+        document.getElementById('downloadCanvasLink').href = canvas.toDataURL('image/png');
+        document.getElementById('canvasPreviewWrapper').classList.remove('hidden');
+      }
+    });
+
+    window.copyToClipboard = function(id) {
+      const textarea = document.getElementById(id);
+      textarea.select();
+      document.execCommand('copy');
+      showToast('Texto copiado!');
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      toastMsg.textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 3000);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadDataFromSheets();
+      const savedCoupon = localStorage.getItem('achei_meli_top_coupon');
+      if (savedCoupon) {
+        try { populateTopCouponForm(JSON.parse(savedCoupon)); } catch(e){}
+      }
+    });
+  </script>
+</body>
+</html>
