@@ -60,7 +60,7 @@
         </div>
       </div>
 
-      <!-- Link que aponta ESTRITAMENTE para a Bio do Cliente -->
+      <!-- Link para a Bio do Cliente -->
       <a href="https://edicarloscsj-lgtm.github.io/Achei-no-Meli---Link-na-Bio/" target="_blank" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border border-white/20">
         <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Ver Bio
       </a>
@@ -83,7 +83,7 @@
       </div>
     </div>
 
-    <!-- Módulo 1: Robô do Telegram (Entrada do Link e Automação) -->
+    <!-- Módulo 1: Entrada do Link e Automação -->
     <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-200 space-y-4">
       <h2 class="text-sm font-bold text-meli-blue flex items-center gap-2 border-b border-gray-100 pb-2">
         <i class="fa-solid fa-bolt text-amber-500 text-base"></i> 1. Cole o Link do Mercado Livre
@@ -115,14 +115,14 @@
         <p id="botStatusText" class="text-xs font-extrabold text-meli-blue">🔎 Identificando produto no Mercado Livre...</p>
       </div>
 
-      <!-- Feedback de Imagem Indisponível (Se necessário) -->
+      <!-- Feedback de Imagem Indisponível -->
       <div id="imageWarning" class="hidden bg-amber-50 border border-amber-300 text-amber-800 p-3 rounded-2xl text-xs font-bold flex items-center gap-2">
         <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base flex-shrink-0"></i>
-        <span>⚠️ Produto identificado, mas a imagem não pôde ser obtida automaticamente. Você pode colar a URL da imagem manualmente abaixo.</span>
+        <span>⚠️ Produto identificado, mas a imagem não pôde ser obtida automaticamente. Você pode selecionar uma imagem da galeria ou colar a URL.</span>
       </div>
     </div>
 
-    <!-- Módulo 2: Formulário Inteligente (Ajuste Manual) -->
+    <!-- Módulo 2: Formulário Inteligente -->
     <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-200 space-y-4">
       <h2 class="text-sm font-bold text-meli-blue flex items-center gap-2 border-b border-gray-100 pb-2">
         <i class="fa-solid fa-pen-to-square text-meli-green text-base"></i> 2. Dados da Oferta Detectados
@@ -170,9 +170,17 @@
         <div>
           <label class="block text-[11px] font-bold text-gray-600 mb-1">URL da Imagem do Produto</label>
           <input type="url" id="prodImage" placeholder="https://http2.mlstatic.com/..." class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-meli-yellow focus:outline-none" />
+          
+          <!-- Upload de Imagem do Dispositivo Local -->
+          <div class="mt-2 flex items-center gap-2">
+            <input type="file" id="prodImageFile" accept="image/*" class="hidden" onchange="handleImageFileUpload(event)" />
+            <button type="button" onclick="document.getElementById('prodImageFile').click()" class="w-full py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs rounded-xl border border-indigo-200 transition-all flex items-center justify-center gap-2 shadow-sm">
+              <i class="fa-solid fa-image text-indigo-500"></i> Escolher Imagem da Galeria / Dispositivo
+            </button>
+          </div>
         </div>
 
-        <!-- Ação Principal: Salvar e Publicar -->
+        <!-- Ação Principal -->
         <button type="submit" id="submitProductBtn" class="w-full py-3.5 bg-meli-yellow hover:bg-yellow-300 text-meli-blue font-black text-xs rounded-2xl shadow active:scale-95 transition-all flex items-center justify-center gap-2">
           <i class="fa-solid fa-cloud-arrow-up text-base"></i> 💾 SALVAR E PUBLICAR NA BIO
         </button>
@@ -185,7 +193,38 @@
         <h2 class="text-sm font-bold text-meli-blue flex items-center gap-2">
           <i class="fa-solid fa-wand-magic-sparkles text-purple-600"></i> Material Pronta-Entrega
         </h2>
-        <span class="text-[10px] bg-purple-100 text-purple-700 px-2.5 py-0.5 rounded-full font-bold">1-Clique</span>
+        <span class="text-[10px] bg-purple-100 text-purple-700 px-2.5 py-0.5 rounded-full font-bold">Design Personalizável</span>
+      </div>
+
+      <!-- Configurações Visuais do Card -->
+      <div class="bg-purple-50/50 p-3.5 rounded-2xl border border-purple-100 space-y-3">
+        <h3 class="text-xs font-black text-purple-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-palette"></i> Personalizar Estilo do Card
+        </h3>
+        
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold text-gray-600 mb-1">Modelo do Card</label>
+            <select id="cardModel" onchange="drawCardCanvas()" class="w-full p-2 bg-white border border-gray-200 rounded-xl text-xs font-bold text-gray-800 focus:ring-2 focus:ring-purple-400 focus:outline-none">
+              <option value="classic">Meli Clássico</option>
+              <option value="darkGold">Dark Premium / Gold</option>
+              <option value="flashPromo">Flash Promo (Vermelho)</option>
+              <option value="cleanWhite">Minimalista Clean</option>
+              <option value="cyberTech">Cyber Tech / Neon</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold text-gray-600 mb-1">Selo / Badge Destaque</label>
+            <select id="cardBadge" onchange="drawCardCanvas()" class="w-full p-2 bg-white border border-gray-200 rounded-xl text-xs font-bold text-gray-800 focus:ring-2 focus:ring-purple-400 focus:outline-none">
+              <option value="OFERTA IMPERDÍVEL">🔥 Oferta Imperdível</option>
+              <option value="MAIS VENDIDO">⭐ Mais Vendido</option>
+              <option value="MENOR PREÇO">💰 Menor Preço</option>
+              <option value="FRETE GRÁTIS">🚚 Frete Grátis</option>
+              <option value="CUPOM EXCLUSIVO">🎟️ Cupom Exclusivo</option>
+            </select>
+          </div>
+        </div>
       </div>
 
       <!-- Preview do Card de Instagram -->
@@ -206,7 +245,7 @@
       <div class="bg-gray-50 p-3.5 rounded-2xl border border-gray-200 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-black text-purple-700 flex items-center gap-1">
-            <i class="fa-brands fa-instagram"></i> Legenda Pronta com Link Público da Bio
+            <i class="fa-brands fa-instagram"></i> Legenda Pronta para Post
           </span>
           <button onclick="copyToClipboard('aiFeedCaption')" class="text-[10px] bg-white border border-gray-300 px-2.5 py-1 rounded-lg text-gray-700 font-bold hover:bg-gray-100">
             <i class="fa-solid fa-copy"></i> Copiar Post
@@ -215,7 +254,7 @@
         <textarea id="aiFeedCaption" rows="6" readonly class="w-full text-xs bg-transparent text-gray-700 font-medium border-0 focus:ring-0 p-0 resize-none"></textarea>
       </div>
 
-      <!-- Link Público Direto da Oferta -->
+      <!-- Link Público Direto -->
       <div class="bg-blue-50 p-3 rounded-2xl border border-blue-100 flex items-center justify-between">
         <div class="overflow-hidden pr-2">
           <span class="text-[10px] text-blue-600 font-extrabold uppercase block">Link Público do Produto:</span>
@@ -280,20 +319,20 @@
       <h3 class="font-bold text-gray-800 text-sm">Excluir Oferta?</h3>
       <p class="text-xs text-gray-500">Esta oferta será removida do link da bio e da planilha.</p>
       <div class="flex gap-2 pt-2">
-        <button id="cancelDeleteBtn" class="flex-1 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-xl">Cancelar</button>
-        <button id="confirmDeleteBtn" class="flex-1 py-2 bg-red-500 hover:bg-red-600 text-white text-xs font-bold rounded-xl shadow">Excluir</button>
+        <button id="cancelDeleteBtn" onclick="closeDeleteModal()" class="flex-1 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-xl">Cancelar</button>
+        <button id="confirmDeleteBtn" onclick="confirmDelete()" class="flex-1 py-2 bg-red-500 hover:bg-red-600 text-white text-xs font-bold rounded-xl shadow">Excluir</button>
       </div>
     </div>
   </div>
 
-  <!-- Componente Toast de Notificação -->
+  <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-meli-blueDark text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-bold z-50 transition-all opacity-0 pointer-events-none flex items-center gap-2 border border-white/20">
     <i id="toastIcon" class="fa-solid fa-circle-check text-meli-yellow"></i>
     <span id="toastMsg">Salvo com sucesso!</span>
   </div>
 
   <script>
-    // URL Backend nativa e fixa do Google Apps Script
+    // Configurações e URLs Globais
     const DEFAULT_SHEETS_URL = "https://script.google.com/macros/s/AKfycbzrwQwrZMZlsbjeJ2ZyoZ77MhBx0jkTMfQxyOENBci0GI97qciInFbhM9Sl7LAZMraX/exec";
     const PUBLIC_BIO_BASE_URL = "https://edicarloscsj-lgtm.github.io/Achei-no-Meli---Link-na-Bio/";
 
@@ -313,8 +352,28 @@
     window.products = [];
     let pendingDeleteId = null;
 
+    // Manipulador do Upload de Imagem do Dispositivo Local
+    window.handleImageFileUpload = function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showToast('Por favor, selecione um arquivo de imagem válido.');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const dataUrl = event.target.result;
+        document.getElementById('prodImage').value = dataUrl;
+        drawCardCanvas();
+        showToast('🖼️ Imagem do dispositivo carregada com sucesso!');
+      };
+      reader.readAsDataURL(file);
+    };
+
     // Processador Automático estilo "Robô do Telegram"
-    async function processRawInput() {
+    window.processRawInput = async function() {
       const rawText = document.getElementById('rawInputText').value.trim();
       if (!rawText) {
         showToast('Cole uma mensagem ou link do Mercado Livre primeiro!');
@@ -330,10 +389,9 @@
       botStatus.textContent = "🔎 Identificando link do Mercado Livre...";
 
       try {
-        // Chamada ao Apps Script Backend de extração
         const parseUrl = `${DEFAULT_SHEETS_URL}?action=parse_url&url=${encodeURIComponent(rawText)}`;
-        
         botStatus.textContent = "💰 Obtendo preço e título do produto...";
+        
         const response = await fetch(parseUrl);
         const data = await response.json();
 
@@ -388,6 +446,166 @@
       } finally {
         botBox.classList.add('hidden');
       }
+    };
+
+    // Desenho Proporcional e Multimodelo do Card no HTML5 Canvas
+    window.drawCardCanvas = function() {
+      const canvas = document.getElementById('instaCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const code = document.getElementById('prodCode').value || '#101';
+      const title = document.getElementById('prodTitle').value || 'Nome do Produto';
+      const price = document.getElementById('prodPrice').value || '199,90';
+      const oldPrice = document.getElementById('prodOldPrice').value || '';
+      const imageUrl = document.getElementById('prodImage').value || 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=400&auto=format&fit=crop&q=80';
+      
+      const model = document.getElementById('cardModel') ? document.getElementById('cardModel').value : 'classic';
+      const badgeText = document.getElementById('cardBadge') ? document.getElementById('cardBadge').value : 'OFERTA IMPERDÍVEL';
+
+      // Temas
+      let bgColor = '#2D3277', headerBg = '#FFE600', headerTextColor = '#2D3277';
+      let priceBoxBg = '#FFE600', priceTextColor = '#2D3277', textColor = '#FFFFFF';
+      let subTextColor = '#A5B4FC', badgeBg = '#FFE600', badgeTextColor = '#2D3277';
+
+      if (model === 'darkGold') {
+        bgColor = '#111827'; headerBg = '#F59E0B'; headerTextColor = '#111827';
+        priceBoxBg = '#F59E0B'; priceTextColor = '#111827'; textColor = '#F9FAFB';
+        subTextColor = '#FCD34D'; badgeBg = '#F59E0B'; badgeTextColor = '#111827';
+      } else if (model === 'flashPromo') {
+        bgColor = '#991B1B'; headerBg = '#EF4444'; headerTextColor = '#FFFFFF';
+        priceBoxBg = '#FFE600'; priceTextColor = '#7F1D1D'; textColor = '#FFFFFF';
+        subTextColor = '#FECACA'; badgeBg = '#FFE600'; badgeTextColor = '#7F1D1D';
+      } else if (model === 'cleanWhite') {
+        bgColor = '#F8FAFC'; headerBg = '#2D3277'; headerTextColor = '#FFE600';
+        priceBoxBg = '#2D3277'; priceTextColor = '#FFE600'; textColor = '#1E293B';
+        subTextColor = '#64748B'; badgeBg = '#FFE600'; badgeTextColor = '#2D3277';
+      } else if (model === 'cyberTech') {
+        bgColor = '#0F172A'; headerBg = '#06B6D4'; headerTextColor = '#0F172A';
+        priceBoxBg = '#10B981'; priceTextColor = '#0F172A'; textColor = '#F8FAFC';
+        subTextColor = '#38BDF8'; badgeBg = '#10B981'; badgeTextColor = '#0F172A';
+      }
+
+      // Canvas Base
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, 500, 500);
+
+      // Top Header
+      ctx.fillStyle = headerBg;
+      ctx.fillRect(0, 0, 500, 85);
+
+      ctx.fillStyle = headerTextColor;
+      ctx.font = '900 24px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('ACHEI NO MELI', 250, 40);
+
+      ctx.font = '700 12px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(badgeText, 250, 65);
+
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.src = imageUrl;
+
+      img.onload = function() {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(50, 105, 400, 220, 20);
+        ctx.clip();
+
+        // Enquadramento Proporcional (Object-Fit Cover)
+        const targetX = 50, targetY = 105, targetW = 400, targetH = 220;
+        const imgAspect = img.width / img.height;
+        const targetAspect = targetW / targetH;
+
+        let renderW, renderH, offsetX, offsetY;
+
+        if (imgAspect > targetAspect) {
+          renderH = targetH;
+          renderW = targetH * imgAspect;
+          offsetX = targetX - (renderW - targetW) / 2;
+          offsetY = targetY;
+        } else {
+          renderW = targetW;
+          renderH = targetW / imgAspect;
+          offsetX = targetX;
+          offsetY = targetY - (renderH - targetH) / 2;
+        }
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(targetX, targetY, targetW, targetH);
+        ctx.drawImage(img, offsetX, offsetY, renderW, renderH);
+        ctx.restore();
+
+        // Badge do Código
+        ctx.fillStyle = badgeBg;
+        ctx.beginPath();
+        ctx.roundRect(65, 120, 100, 34, 10);
+        ctx.fill();
+
+        ctx.fillStyle = badgeTextColor;
+        ctx.font = '900 16px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(code, 115, 143);
+
+        // Título do Produto
+        ctx.fillStyle = textColor;
+        ctx.font = 'bold 18px "Plus Jakarta Sans", sans-serif';
+        let text = title;
+        if (text.length > 38) text = text.substring(0, 35) + '...';
+        ctx.fillText(text, 250, 358);
+
+        // Preço Antigo
+        if (oldPrice) {
+          ctx.fillStyle = subTextColor;
+          ctx.font = 'semibold 13px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText(`De: R$ ${oldPrice}`, 250, 380);
+        }
+
+        // Preço Atual
+        ctx.fillStyle = priceBoxBg;
+        ctx.beginPath();
+        ctx.roundRect(100, oldPrice ? 392 : 380, 300, 52, 16);
+        ctx.fill();
+
+        ctx.fillStyle = priceTextColor;
+        ctx.font = '900 26px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(`Por: R$ ${price}`, 250, oldPrice ? 428 : 416);
+
+        // Rodapé
+        ctx.fillStyle = subTextColor;
+        ctx.font = 'bold 13px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(`👉 Link na Bio • Digite ${code} para encontrar`, 250, 475);
+
+        document.getElementById('downloadCanvasLink').href = canvas.toDataURL('image/png');
+      };
+
+      img.onerror = function() {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(50, 105, 400, 220);
+        document.getElementById('downloadCanvasLink').href = canvas.toDataURL('image/png');
+      };
+    };
+
+    function generateInstagramCaption() {
+      const code = document.getElementById('prodCode').value || '#101';
+      const title = document.getElementById('prodTitle').value || 'Nome do Produto';
+      const price = document.getElementById('prodPrice').value || '199,90';
+      const oldPrice = document.getElementById('prodOldPrice').value || '';
+      
+      const cleanNum = code.replace('#', '');
+      const bioLink = `${PUBLIC_BIO_BASE_URL}?produto=${cleanNum}`;
+
+      let caption = `🔥 ACHADINHO IMPERDÍVEL DO DIA!\n\n`;
+      caption += `🛍️ ${title}\n\n`;
+      if (oldPrice) caption += `❌ De: R$ ${oldPrice}\n`;
+      caption += `✅ Por apenas: R$ ${price}\n\n`;
+      caption += `🛒 Como comprar?\n`;
+      caption += `1️⃣ Acesse o link da nossa bio\n`;
+      caption += `2️⃣ Procure pelo código: ${code}\n\n`;
+      caption += `🔗 Link Direto: ${bioLink}\n\n`;
+      caption += `#acheinomeli #mercadolivre #oferta #achadinhos #promo`;
+
+      document.getElementById('aiFeedCaption').value = caption;
     }
 
     async function loadDataFromSheets() {
@@ -437,41 +655,11 @@
       document.getElementById('topCouponDesc').value = data.desc || '';
     }
 
-    document.getElementById('topCouponForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const code = document.getElementById('topCouponCode').value.trim().toUpperCase();
-      const discount = document.getElementById('topCouponDiscount').value.trim();
-      const desc = document.getElementById('topCouponDesc').value.trim();
-
-      const couponData = { code, discount, desc };
-      localStorage.setItem('achei_meli_top_coupon', JSON.stringify(couponData));
-
-      const btn = document.getElementById('submitCouponBtn');
-      btn.disabled = true;
-      btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Salvando na Planilha...`;
-      
-      try {
-        await fetch(DEFAULT_SHEETS_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'update_coupon', coupon: couponData })
-        });
-        showToast(`Cupom ${code} atualizado na Planilha!`);
-      } catch(err) {
-        showToast(`Salvo localmente`);
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<i class="fa-solid fa-arrows-rotate"></i> Atualizar Cupom na Bio`;
-      }
-    });
-
     function updateUI() {
       renderAdminProducts();
       updateNextCode();
     }
 
-    // Gerador de códigos únicos em ordem sequencial (#101, #102...) sem reutilização
     function updateNextCode() {
       let maxNum = 100;
       if (window.products && window.products.length > 0) {
@@ -487,7 +675,6 @@
       const nextCode = '#' + (maxNum + 1);
       document.getElementById('prodCode').value = nextCode;
       
-      // Atualiza link público do produto para compartilhamento
       const cleanNum = nextCode.replace('#', '');
       const publicUrl = `${PUBLIC_BIO_BASE_URL}?produto=${cleanNum}`;
       document.getElementById('publicOfferUrl').textContent = publicUrl;
@@ -523,7 +710,41 @@
       });
     }
 
-    // Submissão de nova oferta
+    window.askDeleteProduct = function(id) {
+      pendingDeleteId = id;
+      const modal = document.getElementById('deleteModal');
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+    };
+
+    window.closeDeleteModal = function() {
+      pendingDeleteId = null;
+      const modal = document.getElementById('deleteModal');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+    };
+
+    window.confirmDelete = async function() {
+      if (!pendingDeleteId) return;
+
+      const idToDelete = pendingDeleteId;
+      window.products = window.products.filter(p => String(p.id) !== String(idToDelete));
+      saveLocalProducts();
+      updateUI();
+      closeDeleteModal();
+
+      try {
+        await fetch(DEFAULT_SHEETS_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'delete_product', id: idToDelete })
+        });
+        showToast('Oferta excluída da Planilha!');
+      } catch (e) {
+        showToast('Removida localmente.');
+      }
+    };
+
+    // Submissão do Formulário de Oferta
     document.getElementById('addOfferForm').addEventListener('submit', async (e) => {
       e.preventDefault();
 
@@ -551,8 +772,7 @@
         image
       };
 
-      // Remove se já existir um igual para atualizar
-      window.products = window.products.filter(p => p.id !== id && p.code !== newProduct.code);
+      window.products = window.products.filter(p => String(p.id) !== String(id) && p.code !== newProduct.code);
       window.products.unshift(newProduct);
       
       saveLocalProducts();
@@ -571,180 +791,50 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'add_product', product: newProduct })
         });
-        showToast(`🟢 Oferta ${newProduct.code} salva e publicada na Bio!`);
-      } catch(err) {
-        showToast(`Salvo localmente.`);
+        showToast('✅ Oferta salva e publicada na Bio!');
+      } catch (err) {
+        showToast('Salvo localmente!');
       } finally {
         btn.disabled = false;
         btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up text-base"></i> 💾 SALVAR E PUBLICAR NA BIO`;
       }
-
-      document.getElementById('rawInputText').value = '';
     });
 
-    // Exclusão de oferta
-    window.askDeleteProduct = function(id) {
-      pendingDeleteId = id;
-      const modal = document.getElementById('deleteModal');
-      modal.classList.remove('opacity-0', 'pointer-events-none');
-    };
+    // Submissão do Cupom
+    document.getElementById('topCouponForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = document.getElementById('topCouponCode').value.trim().toUpperCase();
+      const discount = document.getElementById('topCouponDiscount').value.trim();
+      const desc = document.getElementById('topCouponDesc').value.trim();
 
-    document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
-      pendingDeleteId = null;
-      document.getElementById('deleteModal').classList.add('opacity-0', 'pointer-events-none');
-    });
+      const couponData = { code, discount, desc };
+      localStorage.setItem('achei_meli_top_coupon', JSON.stringify(couponData));
 
-    document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
-      if (!pendingDeleteId) return;
-      const id = pendingDeleteId;
-      pendingDeleteId = null;
-
-      document.getElementById('deleteModal').classList.add('opacity-0', 'pointer-events-none');
-
-      window.products = window.products.filter(p => p.id !== id);
-      saveLocalProducts();
-      updateUI();
-
+      const btn = document.getElementById('submitCouponBtn');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Salvando...`;
+      
       try {
         await fetch(DEFAULT_SHEETS_URL, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'delete_product', id })
+          body: JSON.stringify({ action: 'update_coupon', coupon: couponData })
         });
-        showToast('Removido da planilha!');
-      } catch(e){}
-    });
-
-    // Gerador de Legenda para Instagram apontando estritamente para o link da Bio
-    function generateInstagramCaption() {
-      const code = document.getElementById('prodCode').value || '#101';
-      const title = document.getElementById('prodTitle').value || 'Produto Especial';
-      const price = document.getElementById('prodPrice').value || '0,00';
-      const oldPrice = document.getElementById('prodOldPrice').value || '';
-      
-      const cleanNum = code.replace('#', '');
-      const bioUrl = `${PUBLIC_BIO_BASE_URL}?produto=${cleanNum}`;
-
-      let caption = `🔥 ACHADINHO IMPERDÍVEL NO MERCADO LIVRE!\n\n🛍️ ${title}\n\n`;
-      if (oldPrice) {
-        caption += `💰 De: R$ ${oldPrice}\n🔥 Por apenas: R$ ${price}\n\n`;
-      } else {
-        caption += `🔥 Por apenas: R$ ${price}\n\n`;
+        showToast(`Cupom ${code} atualizado na Planilha!`);
+      } catch(err) {
+        showToast(`Salvo localmente`);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-arrows-rotate"></i> Atualizar Cupom na Bio`;
       }
-      caption += `🛒 Compre aqui no link da nossa Bio:\n👉 ${bioUrl}\n\n🔎 Ou busque na Bio pelo CÓDIGO: ${code}\n\n⚡️ Aproveite antes que o estoque acabe!\n#AcheiNoMeli #MercadoLivre #Ofertas #Achadinhos`;
-
-      document.getElementById('aiFeedCaption').value = caption;
-    }
-
-    // Desenho Proporcional da Arte em PNG no HTML5 Canvas
-    function drawCardCanvas() {
-      const canvas = document.getElementById('instaCanvas');
-      const ctx = canvas.getContext('2d');
-
-      const code = document.getElementById('prodCode').value || '#101';
-      const title = document.getElementById('prodTitle').value || 'Nome do Produto';
-      const price = document.getElementById('prodPrice').value || '199,90';
-      const imageUrl = document.getElementById('prodImage').value || 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=400&auto=format&fit=crop&q=80';
-
-      // Fundo Azul
-      ctx.fillStyle = '#2D3277';
-      ctx.fillRect(0, 0, 500, 500);
-
-      // Banner Amarelo do Topo
-      ctx.fillStyle = '#FFE600';
-      ctx.fillRect(0, 0, 500, 90);
-
-      // Título Header
-      ctx.fillStyle = '#2D3277';
-      ctx.font = '900 24px "Plus Jakarta Sans", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('ACHEI NO MELI', 250, 42);
-
-      ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('OFERTAS EXCLUSIVAS MERCADO LIVRE', 250, 68);
-
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.src = imageUrl;
-
-      img.onload = function() {
-        ctx.save();
-        ctx.beginPath();
-        ctx.roundRect(50, 110, 400, 220, 20);
-        ctx.clip();
-
-        // Algoritmo de Enquadramento Proporcional (Object-Fit Cover)
-        const targetX = 50, targetY = 110, targetW = 400, targetH = 220;
-        const imgAspect = img.width / img.height;
-        const targetAspect = targetW / targetH;
-
-        let renderW, renderH, offsetX, offsetY;
-
-        if (imgAspect > targetAspect) {
-          renderH = targetH;
-          renderW = targetH * imgAspect;
-          offsetX = targetX - (renderW - targetW) / 2;
-          offsetY = targetY;
-        } else {
-          renderW = targetW;
-          renderH = targetW / imgAspect;
-          offsetX = targetX;
-          offsetY = targetY - (renderH - targetH) / 2;
-        }
-
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(targetX, targetY, targetW, targetH);
-        ctx.drawImage(img, offsetX, offsetY, renderW, renderH);
-        ctx.restore();
-
-        // Badge do Código
-        ctx.fillStyle = '#FFE600';
-        ctx.beginPath();
-        ctx.roundRect(70, 125, 95, 34, 10);
-        ctx.fill();
-
-        ctx.fillStyle = '#2D3277';
-        ctx.font = '900 16px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(code, 117, 148);
-
-        // Nome do Produto
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 18px "Plus Jakarta Sans", sans-serif';
-        let text = title;
-        if (text.length > 38) text = text.substring(0, 35) + '...';
-        ctx.fillText(text, 250, 365);
-
-        // Valor / Preço
-        ctx.fillStyle = '#FFE600';
-        ctx.beginPath();
-        ctx.roundRect(100, 390, 300, 55, 16);
-        ctx.fill();
-
-        ctx.fillStyle = '#2D3277';
-        ctx.font = '900 26px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(`R$ ${price}`, 250, 427);
-
-        // Rodapé com Instrução
-        ctx.fillStyle = '#A5B4FC';
-        ctx.font = 'bold 13px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(`👉 Link na Bio • Digite ${code} para encontrar`, 250, 475);
-
-        document.getElementById('downloadCanvasLink').href = canvas.toDataURL('image/png');
-      };
-
-      img.onerror = function() {
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(50, 110, 400, 220);
-        document.getElementById('downloadCanvasLink').href = canvas.toDataURL('image/png');
-      };
-    }
+    });
 
     window.copyToClipboard = function(id) {
       const textarea = document.getElementById(id);
       textarea.select();
       document.execCommand('copy');
-      showToast('Legenda copiada para a área de transferência!');
+      showToast('Copiado para a área de transferência!');
     };
 
     function showToast(msg) {
@@ -757,9 +847,16 @@
       }, 3000);
     }
 
+    // Inicialização
     window.addEventListener('DOMContentLoaded', () => {
       loadDataFromSheets();
       drawCardCanvas();
+
+      // Recriar legenda ao alterar campos
+      ['prodTitle', 'prodPrice', 'prodOldPrice', 'prodCode'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', generateInstagramCaption);
+      });
     });
   </script>
 </body>
