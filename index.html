@@ -65,17 +65,16 @@
 
   <main class="w-full max-w-md px-4 pt-4 space-y-4">
 
-    <!-- Card de Boas-Vindas -->
     <div class="bg-gradient-to-r from-meli-blue to-indigo-900 text-white rounded-3xl p-5 shadow-lg relative overflow-hidden border border-blue-400/20">
       <div class="relative z-10">
         <div class="flex items-center justify-between mb-2">
-          <span class="bg-meli-yellow text-meli-blue text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">Painel Ativo</span>
+          <span class="bg-meli-yellow text-meli-blue text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">Studio Ativo</span>
           <span class="text-xs text-yellow-300 font-semibold flex items-center gap-1">
             <i class="fa-solid fa-wand-magic-sparkles"></i> IA + Planilha Google
           </span>
         </div>
         <h2 class="text-lg font-black">Criador de Anúncios & Posts</h2>
-        <p class="text-xs text-gray-200 mt-1">Cole seus links de afiliado, atualize sua bio, gere legendas com IA e crie cards para o Instagram em poucos cliques!</p>
+        <p class="text-xs text-gray-200 mt-1">Cole o link curto ou mensagem do Mercado Livre para preenchimento automático, gere legendas com IA e crie cards perfeitos para o Instagram!</p>
       </div>
     </div>
 
@@ -84,18 +83,18 @@
         <h2 class="text-sm font-bold text-meli-blue flex items-center gap-2">
           <i class="fa-solid fa-link text-emerald-600"></i> Conexão com Google Planilhas
         </h2>
-        <span id="connectionBadge" class="text-[10px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-bold">Pendente</span>
+        <span id="connectionBadge" class="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold">Conectado (Fixo)</span>
       </div>
 
       <div>
-        <label class="block text-[11px] font-bold text-gray-600 mb-1">URL do App da Web (Google Apps Script)</label>
+        <label class="block text-[11px] font-bold text-gray-600 mb-1">URL do App da Web (Fixado no Sistema)</label>
         <div class="flex gap-2">
-          <input type="text" id="sheetsApiUrl" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-mono focus:ring-2 focus:ring-meli-yellow focus:outline-none" />
-          <button id="saveApiUrlBtn" class="px-3 py-2.5 bg-meli-blue text-white text-xs font-bold rounded-xl shadow hover:bg-meli-blueDark">
-            Salvar
+          <input type="text" id="sheetsApiUrl" readonly class="flex-1 p-2.5 bg-gray-100 border border-gray-200 rounded-xl text-xs font-mono text-gray-600 focus:outline-none" />
+          <button id="resetApiUrlBtn" onclick="resetDefaultUrl()" class="px-3 py-2.5 bg-gray-200 text-gray-700 text-xs font-bold rounded-xl hover:bg-gray-300">
+            Restaurar
           </button>
         </div>
-        <p class="text-[10px] text-gray-400 mt-1">Insira o link gerado na implantação do Apps Script.</p>
+        <p class="text-[10px] text-emerald-600 font-semibold mt-1"><i class="fa-solid fa-check-circle"></i> O link da sua planilha já está integrado por padrão.</p>
       </div>
     </div>
 
@@ -103,6 +102,18 @@
       <h2 class="text-sm font-bold text-meli-blue flex items-center gap-2 border-b border-gray-100 pb-2">
         <i class="fa-solid fa-plus-circle text-meli-green text-base"></i> Cadastrar Nova Oferta / Cupom
       </h2>
+
+      <!-- Módulo de Automação / Extração de Texto ou Link -->
+      <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3 space-y-2">
+        <label class="block text-[11px] font-extrabold text-amber-900 flex items-center justify-between">
+          <span><i class="fa-solid fa-bolt text-amber-500"></i> Auto-Preenchimento por Link / Mensagem</span>
+          <span class="text-[9px] bg-amber-200 text-amber-800 px-1.5 py-0.5 rounded font-bold">Semiautomático</span>
+        </label>
+        <textarea id="rawInputText" rows="2" placeholder="Cole aqui o link (ex: meli.la/18vSVAm) ou a mensagem inteira do app do Mercado Livre..." class="w-full p-2 bg-white border border-amber-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-amber-400 focus:outline-none resize-none"></textarea>
+        <button type="button" id="autoExtractBtn" onclick="processRawInput()" class="w-full py-2 bg-amber-400 hover:bg-amber-500 text-meli-blue font-extrabold text-xs rounded-xl shadow-sm transition-all flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Extrair Dados Automaticamente
+        </button>
+      </div>
 
       <form id="addOfferForm" class="space-y-3">
         <div class="grid grid-cols-3 gap-2">
@@ -276,7 +287,6 @@
 
   </main>
 
-  <!-- Modal customizado para confirmação de exclusão (Sem uso de confirm) -->
   <div id="deleteModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center px-4 opacity-0 pointer-events-none transition-opacity duration-200">
     <div class="bg-white rounded-3xl p-5 max-w-xs w-full text-center space-y-3 shadow-2xl border border-gray-100">
       <div class="w-12 h-12 rounded-full bg-red-100 text-red-500 mx-auto flex items-center justify-center text-xl">
@@ -298,6 +308,9 @@
   </div>
 
   <script>
+    // URL Padrão do Apps Script Embutida
+    const DEFAULT_SHEETS_URL = "https://script.google.com/macros/s/AKfycbzrwQwrZMZlsbjeJ2ZyoZ77MhBx0jkTMfQxyOENBci0GI97qciInFbhM9Sl7LAZMraX/exec";
+
     const defaultProducts = [
       {
         id: '1',
@@ -315,31 +328,57 @@
     let pendingDeleteId = null;
 
     function getApiUrl() {
-      return localStorage.getItem('achei_meli_sheets_url') || '';
+      return localStorage.getItem('achei_meli_sheets_url') || DEFAULT_SHEETS_URL;
     }
 
     document.getElementById('sheetsApiUrl').value = getApiUrl();
 
-    document.getElementById('saveApiUrlBtn').addEventListener('click', () => {
-      const url = document.getElementById('sheetsApiUrl').value.trim();
-      localStorage.setItem('achei_meli_sheets_url', url);
-      showToast('URL da Planilha salva!');
+    function resetDefaultUrl() {
+      localStorage.setItem('achei_meli_sheets_url', DEFAULT_SHEETS_URL);
+      document.getElementById('sheetsApiUrl').value = DEFAULT_SHEETS_URL;
+      showToast('URL Padrão Restaurada!');
       loadDataFromSheets();
-    });
+    }
+
+    // Extrator e Preenchedor Semiautomático de Links
+    function processRawInput() {
+      const rawText = document.getElementById('rawInputText').value.trim();
+      if (!rawText) {
+        showToast('Cole uma mensagem ou link primeiro!');
+        return;
+      }
+
+      // Regex para encontrar links (meli.la ou mercadolivre.com)
+      const urlMatch = rawText.match(/https?:\/\/[^\s]+/gi);
+      if (urlMatch && urlMatch.length > 0) {
+        const extractedUrl = urlMatch[0];
+        document.getElementById('prodLink').value = extractedUrl;
+        
+        // Tenta extrair valores numéricos no formato R$ ou números soltos
+        const priceMatch = rawText.match(/R\$\s*([\d\.,]+)/i);
+        if (priceMatch && priceMatch[1]) {
+          document.getElementById('prodPrice').value = priceMatch[1];
+        }
+
+        // Tenta remover os trechos de link para tentar achar o nome do produto
+        let cleanTitle = rawText
+          .replace(/https?:\/\/[^\s]+/gi, '')
+          .replace(/🔍|🔗|Cole este texto|no buscador|Mercado Livre|Ou acesse o link|:/gi, '')
+          .trim();
+
+        if (cleanTitle.length > 5 && cleanTitle.length < 90) {
+          document.getElementById('prodTitle').value = cleanTitle;
+        }
+
+        showToast('Link extraído e campos preenchidos!');
+      } else {
+        showToast('Nenhum link foi detectado no texto.');
+      }
+    }
 
     async function loadDataFromSheets() {
       const url = getApiUrl();
       const badge = document.getElementById('connectionBadge');
-
-      if (!url) {
-        window.products = getLocalProducts();
-        if (badge) {
-          badge.textContent = 'Aguardando URL';
-          badge.className = 'text-[10px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-bold';
-        }
-        updateUI();
-        return;
-      }
 
       document.getElementById('syncStatus').textContent = 'Sincronizando...';
 
@@ -401,27 +440,23 @@
       localStorage.setItem('achei_meli_top_coupon', JSON.stringify(couponData));
 
       const url = getApiUrl();
-      if (url) {
-        const btn = document.getElementById('submitCouponBtn');
-        btn.disabled = true;
-        btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Salvando na Planilha...`;
-        
-        try {
-          await fetch(url, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'update_coupon', coupon: couponData })
-          });
-          showToast(`Cupom ${code} atualizado na Planilha!`);
-        } catch(err) {
-          showToast(`Salvo localmente`);
-        } finally {
-          btn.disabled = false;
-          btn.innerHTML = `<i class="fa-solid fa-arrows-rotate"></i> Atualizar Cupom na Bio`;
-        }
-      } else {
-        showToast(`Cupom ${code} salvo no navegador!`);
+      const btn = document.getElementById('submitCouponBtn');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Salvando na Planilha...`;
+      
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'update_coupon', coupon: couponData })
+        });
+        showToast(`Cupom ${code} atualizado na Planilha!`);
+      } catch(err) {
+        showToast(`Salvo localmente`);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-arrows-rotate"></i> Atualizar Cupom na Bio`;
       }
     });
 
@@ -519,34 +554,30 @@
       updateUI();
 
       const url = getApiUrl();
-      if (url) {
-        const btn = document.getElementById('submitProductBtn');
-        btn.disabled = true;
-        btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Enviando para Planilha...`;
+      const btn = document.getElementById('submitProductBtn');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Enviando para Planilha...`;
 
-        try {
-          await fetch(url, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'add_product', product: newProduct })
-          });
-          showToast(`Oferta ${newProduct.code} salva na Planilha!`);
-        } catch(err) {
-          showToast(`Salvo localmente.`);
-        } finally {
-          btn.disabled = false;
-          btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up text-base"></i> Publicar na Bio e Salvar na Planilha`;
-        }
-      } else {
-        showToast(`Oferta ${newProduct.code} salva localmente!`);
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'add_product', product: newProduct })
+        });
+        showToast(`Oferta ${newProduct.code} salva na Planilha!`);
+      } catch(err) {
+        showToast(`Salvo localmente.`);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up text-base"></i> Publicar na Bio e Salvar na Planilha`;
       }
 
       document.getElementById('addOfferForm').reset();
+      document.getElementById('rawInputText').value = '';
       updateNextCode();
     });
 
-    // Modal de exclusão customizado
     window.askDeleteProduct = function(id) {
       pendingDeleteId = id;
       const modal = document.getElementById('deleteModal');
@@ -660,12 +691,15 @@ Retorne estritamente um JSON com 3 chaves:
       const canvas = document.getElementById('instaCanvas');
       const ctx = canvas.getContext('2d');
 
+      // Fundo Azul
       ctx.fillStyle = '#2D3277';
       ctx.fillRect(0, 0, 500, 500);
 
+      // Banner Amarelo do Topo
       ctx.fillStyle = '#FFE600';
       ctx.fillRect(0, 0, 500, 90);
 
+      // Título
       ctx.fillStyle = '#2D3277';
       ctx.font = '900 24px "Plus Jakarta Sans", sans-serif';
       ctx.textAlign = 'center';
@@ -683,9 +717,39 @@ Retorne estritamente um JSON com 3 chaves:
         ctx.beginPath();
         ctx.roundRect(50, 110, 400, 220, 20);
         ctx.clip();
-        ctx.drawImage(img, 50, 110, 400, 220);
+
+        // Algoritmo de Enquadramento Proporcional (Object-Fit Cover)
+        const targetX = 50;
+        const targetY = 110;
+        const targetW = 400;
+        const targetH = 220;
+
+        const imgAspect = img.width / img.height;
+        const targetAspect = targetW / targetH;
+
+        let renderW, renderH, offsetX, offsetY;
+
+        if (imgAspect > targetAspect) {
+          renderH = targetH;
+          renderW = targetH * imgAspect;
+          offsetX = targetX - (renderW - targetW) / 2;
+          offsetY = targetY;
+        } else {
+          renderW = targetW;
+          renderH = targetW / imgAspect;
+          offsetX = targetX;
+          offsetY = targetY - (renderH - targetH) / 2;
+        }
+
+        // Fundo Branco para recortar a imagem perfeitamente
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(targetX, targetY, targetW, targetH);
+
+        // Desenha a imagem proporcional sem esticar
+        ctx.drawImage(img, offsetX, offsetY, renderW, renderH);
         ctx.restore();
 
+        // Badge do Código
         ctx.fillStyle = '#FFE600';
         ctx.beginPath();
         ctx.roundRect(70, 125, 95, 34, 10);
@@ -695,12 +759,14 @@ Retorne estritamente um JSON com 3 chaves:
         ctx.font = '900 16px "Plus Jakarta Sans", sans-serif';
         ctx.fillText(product.code, 117, 148);
 
+        // Nome do Produto
         ctx.fillStyle = '#FFFFFF';
         ctx.font = 'bold 18px "Plus Jakarta Sans", sans-serif';
         let text = product.title;
         if (text.length > 38) text = text.substring(0, 35) + '...';
         ctx.fillText(text, 250, 365);
 
+        // Valor / Preço
         ctx.fillStyle = '#FFE600';
         ctx.beginPath();
         ctx.roundRect(100, 390, 300, 55, 16);
@@ -710,6 +776,7 @@ Retorne estritamente um JSON com 3 chaves:
         ctx.font = '900 26px "Plus Jakarta Sans", sans-serif';
         ctx.fillText(`R$ ${product.price}`, 250, 427);
 
+        // Rodapé com Instrução
         ctx.fillStyle = '#A5B4FC';
         ctx.font = 'bold 13px "Plus Jakarta Sans", sans-serif';
         ctx.fillText(`👉 Link na Bio • Digite ${product.code} para encontrar`, 250, 475);
@@ -720,7 +787,7 @@ Retorne estritamente um JSON com 3 chaves:
       };
 
       img.onerror = function() {
-        ctx.fillStyle = '#374151';
+        ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(50, 110, 400, 220);
         document.getElementById('downloadCanvasLink').href = canvas.toDataURL('image/png');
         document.getElementById('canvasPreviewWrapper').classList.remove('hidden');
